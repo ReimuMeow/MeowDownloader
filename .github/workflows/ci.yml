@@ -1,0 +1,21 @@
+name: REIMU checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Compile Python
+        run: python -m py_compile app.py
+      - name: Run security tests
+        run: pytest -q
+      - name: Check deployment files
+        run: test -s Dockerfile && test -s render.yaml && test -s requirements.txt
